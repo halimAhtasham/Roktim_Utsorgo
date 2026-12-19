@@ -231,61 +231,108 @@ a {
   transition: all 0.3s ease-out;
 }
 
-.Login-button {
-  display: inline-block;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: bold;
+/* Login, Register and Logout buttons */
+.navbar-default .navbar-nav > li > .nav-btn,
+.navbar-default .navbar-nav > li > form > .nav-btn {
+  display: block;
+  margin-top: 5px;
+  padding: 8px 24px;
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
   text-transform: uppercase;
-  border-radius: 5px;
-  transition: all 0.3s ease-in-out;
-  text-decoration: none;
+  color: #d3010d;
+  background: #FFFFFF;
+  border: 2px solid #FE3C47;
+  border-radius: 30px;
+  transition: all 0.2s ease-out;
+}
+.navbar-default .navbar-nav > li > .nav-btn-filled {
+  color: #FFFFFF;
+  background: #d92434;
+  border-color: #d92434;
+  box-shadow: 0 4px 12px rgba(217, 36, 52, 0.3);
+}
+.navbar-default .navbar-nav > li > .nav-btn:hover,
+.navbar-default .navbar-nav > li > .nav-btn:focus,
+.navbar-default .navbar-nav > li > form > .nav-btn:hover,
+.navbar-default .navbar-nav > li > form > .nav-btn:focus {
+  color: #FFFFFF;
+  background: #b01522;
+  border-color: #b01522;
 }
 
-/* Hover effect: turns red */
-.Login-button:hover {
-  background: #d9534f;
-  color: white;
+/* Site name */
+.site-logo {
+  display: inline-block;
+  white-space: nowrap;
+}
+.site-logo img {
+  display: inline-block !important;
+  height: 50px;
+  width: auto;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.site-logo .site-name {
+  display: inline-block;
+  vertical-align: middle;
+  text-align: left;
+  font-family: 'Dosis', sans-serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 25px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #1a1a1a;
+}
+.site-logo .site-name strong {
+  display: block;
+  font-weight: 600;
+  color: #e0202f;
+}
+footer .site-logo {
+  margin-bottom: 15px;
+}
+footer .site-logo .site-name {
+  color: #FFFFFF;
+}
+footer .site-logo .site-name strong {
+  color: #FE3C47;
 }
 
-
-.Login-button:first-child {
-  background-color: white;
-  color: #d9534f; /* Red Theme */
-  border: 2px solid #d9534f;
-}
-
-.Login-button:first-child:hover {
-  background-color: #d9534f;
-  color: white;
-}
-
-.Login-button:last-child {
-  background-color: #d9534f;
-  color: white;
-  border: 2px solid #d9534f;
-}
-
-.Login-button:last-child:hover {
-  background-color: white;
-  color: #d9534f;
-}
-@media (max-width: 768px) { /* Target Mobile Devices */
-  .Login-button {
-    background-color: #000 !important;
-    color: white;
-      display: block; /* Stack buttons vertically */
-      width: 90%; /* Adjust width to fit menu */
-      margin: 5px auto; /* Center the buttons */
-      text-align: center; /* Align text properly */
-      padding: 12px 0;
-      border: 2px solid #808080 !important;
+@media (max-width: 767px) { /* Phones: the header is dark and the menu is stacked */
+  .main-header .site-logo .site-name {
+    color: #FFFFFF;
+  }
+  .main-header .site-logo .site-name strong {
+    color: #FE3C47;
+  }
+  .navbar-default .navbar-nav > li > .nav-btn,
+  .navbar-default .navbar-nav > li > form > .nav-btn {
+    width: 90%;
+    margin: 10px auto;
+  }
+  footer .footer-nav {
+    display: block;
+    text-align: center;
+  }
+  footer .footer-nav li a {
+    padding: 6px 7px;
+    white-space: nowrap;
   }
 }
-
-
-
-
+@media (min-width: 992px) and (max-width: 1199px) { /* Small laptops: keep the signed-in menu on one row */
+  .navbar-default .navbar-nav > li {
+    margin-left: 2px;
+  }
+  .navbar-default .navbar-nav > li > a:not(.nav-btn) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
 
 a:hover,
 a:focus {
@@ -385,13 +432,6 @@ strong {
   position: fixed;
   width: 100%;
   z-index: 9999;
-}
-#preloader span {
-  left: 50%;
-  margin-left: -15px;
-  margin-top: -15px;
-  position: absolute;
-  top: 50%;
 }
 #backTop {
   width: 16px;
