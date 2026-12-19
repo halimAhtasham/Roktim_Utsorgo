@@ -76,6 +76,32 @@ public class HomeController {
         return donorService.search(bloodGroup, city, page);
     }
 
+    @GetMapping("/about-us.html")
+    public String showAboutPage() {
+        return "about-us";
+    }
+
+    @GetMapping("/faq.html")
+    public String showFaqPage() {
+        return "faq";
+    }
+
+    @GetMapping("/gallery-2.html")
+    public String showGalleryPage() {
+        return "gallery";
+    }
+
+    // Old static addresses
+    @GetMapping("/contact.html")
+    public String oldContactPage() {
+        return "redirect:/contact";
+    }
+
+    @GetMapping("/index.html")
+    public String oldHomePage() {
+        return "redirect:/";
+    }
+
     @GetMapping("/contact")
     public String showContactPage() {
         return "contact";

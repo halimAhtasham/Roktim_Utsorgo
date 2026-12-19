@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('FAQ')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: preloader}"></div>
+<header th:replace="~{fragments :: siteHeader('pages')}"></header>
+<section th:replace="~{fragments :: pageHeading('FAQ')}"></section>
+
+<section class="section-content-block section-faq">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <h2 class="section-heading">F.A.Q</h2>
+                <p class="section-subheading">Learn about donating blood and how you can help. This is general information, not medical advice.</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-sm-12" id="accordion">
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion" href="#faq1">Who can donate blood?</a>
+                        </h4>
+                    </div>
+                    <div id="faq1" class="panel-collapse collapse">
+                        <div class="panel-body">Most healthy adults aged 18 to 65 who meet the local minimum weight can donate. The hospital or blood bank checks your health, including your haemoglobin, and makes the final decision.</div>
+                    </div>
+                </div>
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion" href="#faq2">How often can I donate?</a>
+                        </h4>
+                    </div>
+                    <div id="faq2" class="panel-collapse collapse">
+                        <div class="panel-body">Whole blood can usually be donated every 3 months by men and every 4 months by women. Follow the advice of your blood bank, as local rules can differ.</div>
+                    </div>
+                </div>
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion" href="#faq3">Is donating blood safe?</a>
+                        </h4>
+                    </div>
+                    <div id="faq3" class="panel-collapse collapse">
+                        <div class="panel-body">Yes, for healthy people. Trained staff use a new, sterile needle for every donor, so you cannot catch an infection by donating.</div>
+                    </div>
+                </div>
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion" href="#faq4">How long does it take?</a>
+                        </h4>
+                    </div>
+                    <div id="faq4" class="panel-collapse collapse">
+                        <div class="panel-body">The donation itself usually takes around 10 minutes. Allow up to an hour for registration, the health check and a short rest afterwards.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-sm-12" id="accordion2">
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion2" href="#faq5">What should I do before donating?</a>
+                        </h4>
+                    </div>
+                    <div id="faq5" class="panel-collapse collapse">
+                        <div class="panel-body">Sleep well, eat a normal meal and drink plenty of water. Tell the staff about any illness, medicine, recent travel, tattoo or pregnancy.</div>
+                    </div>
+                </div>
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion2" href="#faq6">What should I do after donating?</a>
+                        </h4>
+                    </div>
+                    <div id="faq6" class="panel-collapse collapse">
+                        <div class="panel-body">Rest for 10 to 15 minutes, drink extra fluids and avoid heavy lifting or hard exercise for the rest of the day. If you feel faint, lie down and tell the staff.</div>
+                    </div>
+                </div>
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion2" href="#faq7">How do I find a donor here?</a>
+                        </h4>
+                    </div>
+                    <div id="faq7" class="panel-collapse collapse">
+                        <div class="panel-body">Create an account and log in, then open the Donors page and filter by blood group and city. The hospital must always confirm the blood group and cross-match before a transfusion.</div>
+                    </div>
+                </div>
+                <div class="panel panel-default faq-box">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a class="accordion-toggle collapsed" data-toggle="collapse" data-parent="#accordion2" href="#faq8">Who can see my information?</a>
+                        </h4>
+                    </div>
+                    <div id="faq8" class="panel-collapse collapse">
+                        <div class="panel-body">Anyone who is logged in can see your name, age, city, phone number and blood group, so that they can contact you. Your password is stored in hashed form and is never shown. To change or remove your details, use the Contact page.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

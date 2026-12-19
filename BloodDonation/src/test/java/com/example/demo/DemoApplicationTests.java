@@ -70,14 +70,14 @@ class DemoApplicationTests {
 
 	@Test
 	void registeredDonorCanLogIn() throws Exception {
-		mvc.perform(form("/register", " bob ").param("password", "password2"))
+		mvc.perform(form("/register", " bob ").param("consent", "true").param("password", "password2"))
 				.andExpect(redirectedUrl("/login?registered"));
 		login("bob", "password2", "user", "/");
 	}
 
 	@Test
 	void registrationCannotOverwriteAnExistingDonor() throws Exception {
-		mvc.perform(form("/register", "mallory").param("password", "password2").param("id", "" + alice.getId()))
+		mvc.perform(form("/register", "mallory").param("consent", "true").param("password", "password2").param("id", "" + alice.getId()))
 				.andExpect(status().is3xxRedirection());
 		assertThat(users.count()).isEqualTo(2);
 		login("alice", "password1", "user", "/");
@@ -86,21 +86,21 @@ class DemoApplicationTests {
 	@ParameterizedTest
 	@CsvSource({"alice", "ALICE", "admin", "Admin"})
 	void takenAndReservedNamesAreRejected(String name) throws Exception {
-		mvc.perform(form("/register", name).param("password", "password2"))
+		mvc.perform(form("/register", name).param("consent", "true").param("password", "password2"))
 				.andExpect(status().isOk()).andExpect(content().string(containsString("already taken")));
 		assertThat(users.count()).isEqualTo(1);
 	}
 
 	@ParameterizedTest
-	@CsvSource({"age,-5", "age,abc", "bloodGroup,banana", "password,short", "phone,hello", "city,''"})
+	@CsvSource({"age,-5", "age,abc", "bloodGroup,banana", "password,short", "phone,hello", "city,''", "consent,false"})
 	void invalidRegistrationIsRejected(String field, String value) throws Exception {
 		MockHttpServletRequestBuilder request = post("/register").with(csrf());
 		String[][] valid = {{"userName", "bob"}, {"password", "password2"}, {"city", "Dhaka"}, {"age", "30"},
-				{"phone", "01700000000"}, {"bloodGroup", "O-"}};
+				{"phone", "01700000000"}, {"bloodGroup", "O-"}, {"consent", "true"}};
 		for (String[] f : valid) {
 			request.param(f[0], f[0].equals(field) ? value : f[1]);
 		}
-		mvc.perform(request).andExpect(status().isOk()).andExpect(content().string(containsString("field-error\"")));
+		mvc.perform(request).andExpect(status().isOk()).andExpect(content().string(containsString("class=\"field-error\"")));
 		assertThat(users.count()).isEqualTo(1);
 	}
 
@@ -174,10 +174,11 @@ class DemoApplicationTests {
 
 	@Test
 	void publicPagesAreReachable() throws Exception {
-		for (String url : new String[]{"/", "/register", "/login", "/admin-login", "/contact", "/fonts/fontawesome-webfont5b62.woff2"}) {
+		for (String url : new String[]{"/", "/register", "/login", "/admin-login", "/contact", "/about-us.html", "/faq.html", "/gallery-2.html", "/fonts/fontawesome-webfont5b62.woff2"}) {
 			mvc.perform(get(url)).andExpect(status().isOk());
 		}
 		mvc.perform(get("/users")).andExpect(status().is3xxRedirection());
+		mvc.perform(get("/contact.html")).andExpect(redirectedUrl("/contact"));
 	}
 
 	@Test

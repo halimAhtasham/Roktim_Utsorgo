@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('About Us')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: preloader}"></div>
+<header th:replace="~{fragments :: siteHeader('about')}"></header>
+<section th:replace="~{fragments :: pageHeading('About Us')}"></section>
+
+<!-- TEAM SECTION -->
+
+        <section class="section-content-block section-our-team">
+
+            <div class="container wow fadeInUp">
+
+                <div class="row section-heading-wrapper">
+
+                    <div class="col-md-12 col-sm-12 text-center">
+                        <h2 class="section-heading">Our Volunteers</h2>
+                        <p class="section-subheading">The volunteers who give their time and talents help to fulfill our mission.</p>
+                    </div> <!-- end .col-sm-10  -->                      
+
+                </div> <!-- end .row  -->
+
+                <div class="row">
+
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                        <div class="team-layout-1">
+                            <article class="team-info">
+                                <h3>Ahtasham Halim Rifat</h3>
+                                <h4>Chief Developer</h4>
+                            </article>
+                            <div class="team-content">
+                                <div class="team-social-share text-center clearfix">
+                                    <a class="fa fa-facebook rectangle" aria-label="facebook" href="https://www.facebook.com/ahtashamhalim.rifat"></a>
+                                    <a class="fa fa-linkedin rectangle" aria-label="linkedin" href="https://www.linkedin.com/in/ahrspecial/"></a>
+                                    <a class="fa fa-github rectangle" aria-label="github" href="https://github.com/halimAhtasham"></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                        <div class="team-layout-1">
+                            <article class="team-info">
+                                <h3>Humayer Mahmud</h3>
+                                <h4>Project Coordinator</h4>
+                            </article>
+                            <div class="team-content">
+                                <div class="team-social-share text-center clearfix">
+                                    <a class="fa fa-facebook rectangle" aria-label="facebook" href="https://www.facebook.com/humayer.mahmud"></a>
+                                    <a class="fa fa-linkedin rectangle" aria-label="linkedin" href="https://www.linkedin.com/in/humayer-mahmud-a07396288/"></a>
+                                    <a class="fa fa-github rectangle" aria-label="github" href="https://github.com/humayermahmud"></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                        <div class="team-layout-1">
+                            <article class="team-info">
+                                <h3>Humira Haque Roza</h3>
+                                <h4>Project Coordinator</h4>
+                            </article>
+                            <div class="team-content">
+                                <div class="team-social-share text-center clearfix">
+                                    <a class="fa fa-facebook rectangle" aria-label="facebook" href="https://www.facebook.com/humirahaque.roza"></a>
+                                    <a class="fa fa-linkedin rectangle" aria-label="linkedin" href="https://www.linkedin.com/in/humira-haque-roza-593109325/"></a>
+                                    <a class="fa fa-github rectangle" aria-label="github" href="https://github.com/Humirahaque"></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                        <div class="team-layout-1">
+                            <article class="team-info">
+                                <h3>Sahil Khan</h3>
+                                <h4>Project Assistant</h4>
+                            </article>
+                            <div class="team-content">
+                                <div class="team-social-share text-center clearfix">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- end .row  -->
+            </div> <!-- end .container  -->
+
+        </section> <!--  end .section-our-team -->
+
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

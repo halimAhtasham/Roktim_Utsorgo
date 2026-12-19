@@ -6,9 +6,20 @@ public class RegistrationForm extends DonorForm {
 
     private String password;
 
+    @AssertTrue(message = "Please agree before registering")
+    private boolean consent;
+
     @AssertTrue(message = "Password must be at least 8 characters (and not extremely long)")
     public boolean isPasswordValid() {
         return password != null && isAcceptablePassword(password);
+    }
+
+    public boolean isConsent() {
+        return consent;
+    }
+
+    public void setConsent(boolean consent) {
+        this.consent = consent;
     }
 
     public String getPassword() {

@@ -46,7 +46,7 @@
     .registration-card button {
       width: 100%;
       padding: 12px;
-      background-color: #007BFF;
+      background-color: #d42d2d;
       color: white;
       border: none;
       border-radius: 5px;
@@ -56,7 +56,7 @@
       font-weight: bold;
     }
     .registration-card button:hover {
-      background-color: #0056b3;
+      background-color: #b32020;
     }
     .field-error {
       color: #c62828;
@@ -69,7 +69,7 @@
       font-size: 14px;
     }
     .login-link a {
-      color: #007BFF;
+      color: #d42d2d;
       text-decoration: none;
       font-weight: bold;
     }
@@ -106,6 +106,12 @@
       <option th:each="g : ${bloodGroups}" th:value="${g}" th:text="${g}"></option>
     </select>
     <div class="field-error" th:if="${#fields.hasErrors('bloodGroup')}" th:errors="*{bloodGroup}"></div>
+
+    <label>
+      <input type="checkbox" th:field="*{consent}" required>
+      I agree that logged-in users can see my name, age, city, phone number and blood group.
+    </label>
+    <div class="field-error" style="margin-top: 0" th:if="${#fields.hasErrors('consent')}" th:errors="*{consent}"></div>
 
     <button type="submit">Register</button>
   </form>
