@@ -1,0 +1,77 @@
+# Public server: HTTPS on port 443 (port 80 only redirects to it). The app and database have no public port.
+# Start with ./deploy.sh
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  web:
+    <<: *defaults
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?run ./deploy.sh}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates
+      - caddy-config:/config
+    depends_on: [app]
+
+  app:
+    <<: *defaults
+    build: .
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SITE_URL: https://${SITE_DOMAIN}
+      DB_URL: jdbc:mysql://db:3306/blood_donation
+      DB_USERNAME: donor_app
+      DB_PASSWORD: ${DB_PASSWORD:?run ./deploy.sh}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run ./deploy.sh}
+      MAIL_USERNAME: ${MAIL_USERNAME:?run ./deploy.sh}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?run ./deploy.sh}
+      CONTACT_RECIPIENT: ${CONTACT_RECIPIENT:-${MAIL_USERNAME}}
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    <<: *defaults
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: blood_donation
+      MYSQL_USER: donor_app # may only use blood_donation
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 only answers once first-time setup has finished
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin ping -h127.0.0.1 -u$$MYSQL_USER --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  backup:
+    <<: *defaults
+    image: mysql:8.4
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      MYSQL_PWD: ${DB_PASSWORD}
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  caddy-data:
+  caddy-config:
+  db-data:

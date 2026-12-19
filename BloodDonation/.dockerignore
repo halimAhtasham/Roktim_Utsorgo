@@ -1,4 +1,6 @@
 local.properties
+.env
+backups
 target
 .git
 .github

@@ -32,6 +32,7 @@
       margin-bottom: 6px;
     }
     .registration-card input[type="text"],
+    .registration-card input[type="email"],
     .registration-card input[type="password"],
     .registration-card input[type="number"],
     .registration-card select {
@@ -84,6 +85,10 @@
     <input type="text" th:field="*{userName}" minlength="2" maxlength="50" required>
     <div class="field-error" th:if="${#fields.hasErrors('userName')}" th:errors="*{userName}"></div>
 
+    <label for="email">Email (private, used to reset your password)</label>
+    <input type="email" th:field="*{email}" maxlength="200" autocomplete="email" required>
+    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
     <label for="password">Password</label>
     <input type="password" th:field="*{password}" minlength="8" autocomplete="new-password" required>
     <div class="field-error" th:if="${#fields.hasErrors('passwordValid')}" th:errors="*{passwordValid}"></div>
@@ -109,7 +114,7 @@
 
     <label>
       <input type="checkbox" th:field="*{consent}" required>
-      I agree that logged-in users can see my name, age, city, phone number and blood group.
+      I agree that logged-in users can see my name, age, city, phone number and blood group. My email stays private.
     </label>
     <div class="field-error" style="margin-top: 0" th:if="${#fields.hasErrors('consent')}" th:errors="*{consent}"></div>
 

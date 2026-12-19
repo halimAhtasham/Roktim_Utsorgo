@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account</title>
+  <link rel="stylesheet" th:href="@{/css/account.css}">
+</head>
+<body>
+<div class="login-container">
+  <h2>My Account</h2>
+  <div th:if="${param.saved}" class="notice" role="status">Email saved.</div>
+  <p th:if="${param.add}" class="hint"><strong>Please add your email address.</strong> Without it you cannot reset a forgotten password.</p>
+  <form th:action="@{/account}" th:object="${form}" method="post">
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input type="email" th:field="*{email}" maxlength="200" autocomplete="email" required>
+      <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+    </div>
+    <div class="form-group">
+      <label for="currentPassword">Current password:</label>
+      <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
+      <div class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></div>
+    </div>
+    <button type="submit">Save</button>
+  </form>
+  <p class="hint">Other donors cannot see your email. It is only used to reset your password.</p>
+  <p class="links"><a th:href="@{/}">Back to home</a></p>
+</div>
+</body>
+</html>

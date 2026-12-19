@@ -53,6 +53,7 @@
       <th>Age</th>
       <th>City</th>
       <th>Phone</th>
+      <th>Email</th>
       <th>Blood Group</th>
       <th>Actions</th>
     </tr>
@@ -63,6 +64,7 @@
       <td th:text="${user.age}"></td>
       <td th:text="${user.city}"></td>
       <td th:text="${user.phone}"></td>
+      <td th:text="${user.email}"></td>
       <td th:text="${user.bloodGroup}"></td>
       <td>
         <a th:href="@{'/admin/edit/' + ${user.id}}" class="btn btn-warning btn-sm">Edit</a>

@@ -1,6 +1,7 @@
 package com.example.demo.dto;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
 
 public class RegistrationForm extends DonorForm {
 
@@ -11,7 +12,14 @@ public class RegistrationForm extends DonorForm {
 
     @AssertTrue(message = "Password must be at least 8 characters (and not extremely long)")
     public boolean isPasswordValid() {
-        return password != null && isAcceptablePassword(password);
+        return isAcceptablePassword(password);
+    }
+
+    // Optional when an admin edits an older account, but required for new ones
+    @Override
+    @NotBlank(message = "Email is required")
+    public String getEmail() {
+        return super.getEmail();
     }
 
     public boolean isConsent() {

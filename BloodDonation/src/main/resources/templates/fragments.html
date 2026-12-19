@@ -88,6 +88,7 @@
                         </li>
 
                         <li th:if="${#authorization.expression('isAuthenticated()')}" th:classappend="${active == 'donors'} ? 'active'"><a th:href="@{/users}">Donors</a></li>
+                        <li th:if="${#authorization.expression('hasRole(''USER'')')}"><a th:href="@{/account}">Account</a></li>
                         <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}"><a th:href="@{/admin}">Dashboard</a></li>
                         <li th:if="${#authorization.expression('isAuthenticated()')}">
                             <form th:action="@{/logout}" method="post">

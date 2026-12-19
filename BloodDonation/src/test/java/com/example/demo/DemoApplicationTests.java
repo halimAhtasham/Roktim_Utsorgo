@@ -6,24 +6,33 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.time.Instant;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,12 +65,13 @@ class DemoApplicationTests {
 		u.setAge(25);
 		u.setPhone("01700000000");
 		u.setBloodGroup(group);
+		u.setEmail(name + "@example.com");
 		return users.save(u);
 	}
 
 	MockHttpServletRequestBuilder form(String url, String name) {
 		return post(url).with(csrf()).param("userName", name).param("city", "Dhaka")
-				.param("age", "30").param("phone", "+880 1700-000000").param("bloodGroup", "O-");
+				.param("age", "30").param("phone", "+880 1700-000000").param("bloodGroup", "O-").param("email", name.trim() + "@example.com");
 	}
 
 	void login(String name, String password, String source, String expected) throws Exception {
@@ -93,11 +103,11 @@ class DemoApplicationTests {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"age,-5", "age,abc", "bloodGroup,banana", "password,short", "phone,hello", "city,''", "consent,false"})
+	@CsvSource({"email,''", "email,nonsense", "age,-5", "age,abc", "bloodGroup,banana", "password,short", "phone,hello", "city,''", "consent,false"})
 	void invalidRegistrationIsRejected(String field, String value) throws Exception {
 		MockHttpServletRequestBuilder request = post("/register").with(csrf());
 		String[][] valid = {{"userName", "bob"}, {"password", "password2"}, {"city", "Dhaka"}, {"age", "30"},
-				{"phone", "01700000000"}, {"bloodGroup", "O-"}, {"consent", "true"}};
+				{"phone", "01700000000"}, {"bloodGroup", "O-"}, {"consent", "true"}, {"email", "bob@example.com"}};
 		for (String[] f : valid) {
 			request.param(f[0], f[0].equals(field) ? value : f[1]);
 		}
@@ -177,7 +187,7 @@ class DemoApplicationTests {
 
 	@Test
 	void publicPagesAreReachable() throws Exception {
-		for (String url : new String[]{"/", "/register", "/login", "/admin-login", "/contact", "/about-us.html", "/faq.html", "/gallery-2.html", "/fonts/fontawesome-webfont5b62.woff2"}) {
+		for (String url : new String[]{"/", "/register", "/login", "/forgot-password", "/reset-password", "/admin-login", "/contact", "/about-us.html", "/faq.html", "/gallery-2.html", "/fonts/fontawesome-webfont5b62.woff2"}) {
 			mvc.perform(get(url)).andExpect(status().isOk());
 		}
 		mvc.perform(get("/users")).andExpect(status().is3xxRedirection());
@@ -199,6 +209,91 @@ class DemoApplicationTests {
 		mvc.perform(get("/admin").with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
 		mvc.perform(get("/admin/edit/" + alice.getId()).with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
 		mvc.perform(get("/admin/edit/999999").with(user("admin").roles("ADMIN"))).andExpect(status().isNotFound());
+	}
+
+	/** Asks for a reset link and returns the token from the email. */
+	String requestToken(String email) throws Exception {
+		mvc.perform(post("/forgot-password").with(csrf()).param("email", email)).andExpect(redirectedUrl("/forgot-password?sent"));
+		ArgumentCaptor<SimpleMailMessage> mail = ArgumentCaptor.forClass(SimpleMailMessage.class);
+		verify(mailSender, timeout(5000)).send(mail.capture());
+		assertThat(mail.getValue().getTo()).containsExactly("alice@example.com");
+		Matcher link = Pattern.compile("https://donors\\.example/reset-password\\?token=([\\w-]{43})\\s").matcher(mail.getValue().getText());
+		assertThat(link.find()).isTrue();
+		return link.group(1);
+	}
+
+	MockHttpServletRequestBuilder reset(String token, String password) {
+		return post("/reset-password").with(csrf()).param("token", token).param("password", password);
+	}
+
+	@Test
+	void forgottenPasswordCanBeResetOnceAndEndsOtherSessions() throws Exception {
+		MockHttpSession open = (MockHttpSession) mvc.perform(post("/login").with(csrf()).param("username", "alice")
+				.param("password", "password1")).andReturn().getRequest().getSession();
+		mvc.perform(get("/users").session(open)).andExpect(status().isOk());
+
+		String token = requestToken(" Alice@Example.com ");
+		assertThat(users.findByUserName("alice").getPassword()).isEqualTo(alice.getPassword());
+		mvc.perform(get("/reset-password").param("token", token)).andExpect(content().string(containsString("Change password")));
+		mvc.perform(reset(token, "short")).andExpect(status().isOk()).andExpect(content().string(containsString("at least 8")));
+		mvc.perform(reset(token, "brand-new-password")).andExpect(redirectedUrl("/login?reset"));
+
+		login("alice", "brand-new-password", "user", "/");
+		login("alice", "password1", "user", "/login?error");
+		mvc.perform(get("/users").session(open)).andExpect(redirectedUrl("/login?expired"));
+		mvc.perform(reset(token, "another-password")).andExpect(content().string(containsString("expired or was already used")));
+		login("alice", "brand-new-password", "user", "/");
+	}
+
+	@Test
+	void expiredAndInventedResetLinksAreRefused() throws Exception {
+		String token = requestToken("alice@example.com");
+		users.startReset(alice.getId(), "0".repeat(64), Instant.now(), Instant.now().plusSeconds(86400));
+		for (String bad : new String[]{token, "", "invented", "0".repeat(64)}) {
+			mvc.perform(reset(bad, "brand-new-password")).andExpect(content().string(containsString("expired or was already used")));
+		}
+		login("alice", "password1", "user", "/");
+	}
+
+	@Test
+	void unknownEmailGetsTheSameAnswerAndNoMail() throws Exception {
+		mvc.perform(post("/forgot-password").with(csrf()).param("email", "nobody@example.com")).andExpect(redirectedUrl("/forgot-password?sent"));
+		verify(mailSender, after(500).never()).send(any(SimpleMailMessage.class));
+	}
+
+	@Test
+	void repeatedRequestsSendOnlyOneEmail() throws Exception {
+		requestToken("alice@example.com");
+		mvc.perform(post("/forgot-password").with(csrf()).param("email", "alice@example.com"));
+		verify(mailSender, after(500).times(1)).send(any(SimpleMailMessage.class));
+	}
+
+	@Test
+	void donorWithoutEmailIsAskedForItAndCanAddIt() throws Exception {
+		alice.setEmail(null);
+		users.save(alice);
+		login("alice", "password1", "user", "/account?add");
+		MockHttpServletRequestBuilder wrong = post("/account").with(csrf()).with(user("alice")).param("email", "alice@example.com").param("currentPassword", "wrong");
+		mvc.perform(wrong).andExpect(status().isOk()).andExpect(content().string(containsString("not your current password")));
+		assertThat(users.findByUserName("alice").getEmail()).isNull();
+		mvc.perform(post("/account").with(csrf()).with(user("alice")).param("email", "Alice@Example.com").param("currentPassword", "password1"))
+				.andExpect(redirectedUrl("/account?saved"));
+		assertThat(users.findByUserName("alice").getEmail()).isEqualTo("alice@example.com");
+		login("alice", "password1", "user", "/");
+	}
+
+	@Test
+	void changingTheEmailCancelsAnOpenResetLink() throws Exception {
+		String token = requestToken("alice@example.com");
+		mvc.perform(post("/account").with(csrf()).with(user("alice")).param("email", "new@example.com").param("currentPassword", "password1"));
+		mvc.perform(reset(token, "brand-new-password")).andExpect(content().string(containsString("expired or was already used")));
+	}
+
+	@Test
+	void emailIsHiddenFromOtherDonors() throws Exception {
+		mvc.perform(get("/api/users/search").with(user("bob"))).andExpect(jsonPath("$.donors.length()").value(1))
+				.andExpect(content().string(not(containsString("@example.com"))));
+		mvc.perform(get("/account").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
 	}
 
 	@Test

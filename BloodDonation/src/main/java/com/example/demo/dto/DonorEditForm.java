@@ -15,6 +15,7 @@ public class DonorEditForm extends DonorForm {
         form.setAge((int) user.getAge());
         form.setPhone(user.getPhone());
         form.setBloodGroup(user.getBloodGroup());
+        form.setEmail(user.getEmail());
         return form;
     }
 

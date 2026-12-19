@@ -1,6 +1,7 @@
 package com.example.demo.config;
 
 import com.example.demo.service.CustomUserDetailsService;
+import com.example.demo.service.DonorService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,12 +10,15 @@ import org.springframework.security.authentication.AuthenticationServiceExceptio
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.util.Assert;
 
@@ -51,14 +55,26 @@ public class SecurityConfig {
     }
 
     private DaoAuthenticationProvider provider(UserDetailsService users, PasswordEncoder encoder) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(encoder);
-        provider.setUserDetailsService(users);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(users);
+        provider.setPasswordEncoder(encoder);
         return provider;
+    }
+
+    // Remembers who is logged in, so a password reset can end a donor's other sessions
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 
     // Security filter chain
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationManager authenticationManager,
+                                           SessionRegistry sessionRegistry, DonorService donorService) throws Exception {
         http
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
@@ -66,7 +82,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/", "/register", "/login", "/admin-login", "/error", "/contact/**", "/contact.html", "/index.html", "/about-us.html", "/gallery-2.html", "/faq.html", "/css/**", "/js/**", "/images/**", "/fonts/**").permitAll()
+                        .requestMatchers("/account").hasRole("USER")
+                        .requestMatchers("/", "/register", "/login", "/admin-login", "/forgot-password", "/reset-password", "/error", "/contact/**", "/contact.html", "/index.html", "/about-us.html", "/gallery-2.html", "/faq.html", "/css/**", "/js/**", "/images/**", "/fonts/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -74,7 +91,10 @@ public class SecurityConfig {
                         .successHandler((request, response, authentication) -> {
                             boolean isAdmin = authentication.getAuthorities().stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-                            response.sendRedirect(request.getContextPath() + (isAdmin ? "/admin" : "/"));
+                            // Donors from before email was asked for could not reset a forgotten password
+                            String next = isAdmin ? "/admin"
+                                    : donorService.emailOf(authentication.getName()) == null ? "/account?add" : "/";
+                            response.sendRedirect(request.getContextPath() + next);
                         })
                         .failureHandler((request, response, exception) -> {
                             // Only decides which login page shows the error
@@ -86,6 +106,10 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .authenticationManager(authenticationManager)
+                .sessionManagement(session -> session.sessionConcurrency(concurrency -> concurrency
+                        .maximumSessions(-1) // no limit, only tracked
+                        .sessionRegistry(sessionRegistry)
+                        .expiredUrl("/login?expired")))
                 .logout(logout -> logout
                         .logoutSuccessUrl("/")
                         .permitAll()

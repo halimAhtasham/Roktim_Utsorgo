@@ -35,3 +35,5 @@ build/
 
 ### Local secrets ###
 local.properties
+.env
+backups/

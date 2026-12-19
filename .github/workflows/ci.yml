@@ -1,0 +1,37 @@
+name: Build and check
+
+on:
+  push:
+    branches: [main, launch-ready]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: BloodDonation
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: mvn -B -ntp verify
+
+  # Starts the real server setup and checks HTTPS, closed ports, database rights and backups
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the site
+        run: |
+          printf 'localhost\nci@example.com\nabcd efgh ijkl mnop\n' | bash deploy.sh | sed 's/admin \/ .*/admin \/ (hidden)/'
+          for i in $(seq 90); do curl -skf -o /dev/null https://localhost/ && break; sleep 2; done
+      - name: Check it
+        run: bash ../.github/workflows/check-deploy.sh
+      - name: Logs
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 60

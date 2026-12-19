@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class RateLimitFilterTests {
 
-	private final RateLimitFilter filter = new RateLimitFilter(2, 2, 2);
+	private final RateLimitFilter filter = new RateLimitFilter(2, 2, 2, 2);
 
 	private int send(String method, String path, String address) throws Exception {
 		MockHttpServletRequest request = new MockHttpServletRequest(method, path);

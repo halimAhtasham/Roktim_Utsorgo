@@ -8,6 +8,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
+import java.time.Instant;
+
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(name = "uk_user_user_name", columnNames = "userName"))
 public class User {
@@ -24,6 +26,15 @@ public class User {
     private String phone;
     @Column(name = "blood_group")
     private String bloodGroup;
+
+    /** Private: only used to reset a password. Empty for donors who registered before it was asked for. */
+    @Column(length = 200)
+    private String email;
+
+    // Only a hash is stored, so a leaked database does not contain usable reset links
+    @Column(length = 64)
+    private String resetTokenHash;
+    private Instant resetTokenExpires;
 
     // Getters and Setters
     public int getId() {
@@ -80,5 +91,18 @@ public class User {
 
     public void setBloodGroup(String bloodGroup) {
         this.bloodGroup = bloodGroup;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void clearResetToken() {
+        resetTokenHash = null;
+        resetTokenExpires = null;
     }
 }

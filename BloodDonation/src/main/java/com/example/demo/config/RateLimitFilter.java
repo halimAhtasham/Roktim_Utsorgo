@@ -5,7 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
+import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -15,11 +15,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Limits how often one address can submit the login, registration and contact forms.
+ * Limits how often one address can submit the forms that check passwords, create accounts or send email.
  * Counts are kept in memory, so each running copy of the app counts separately.
  */
 @Component
-@Order(SecurityProperties.DEFAULT_FILTER_ORDER - 1) // before Spring Security handles the login
+@Order(SecurityFilterProperties.DEFAULT_FILTER_ORDER - 1) // before Spring Security handles the login
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final long WINDOW_MILLIS = 15 * 60 * 1000;
@@ -33,8 +33,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     public RateLimitFilter(@Value("${app.rate-limit.login}") int login,
                            @Value("${app.rate-limit.register}") int register,
-                           @Value("${app.rate-limit.contact}") int contact) {
-        this.limits = Map.of("/login", login, "/register", register, "/contact/send", contact);
+                           @Value("${app.rate-limit.contact}") int contact,
+                           @Value("${app.rate-limit.forgot-password}") int forgotPassword) {
+        this.limits = Map.of("/login", login, "/account", login, "/reset-password", login,
+                "/register", register, "/contact/send", contact, "/forgot-password", forgotPassword);
     }
 
     @Override

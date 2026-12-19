@@ -26,7 +26,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         }
 
         org.springframework.security.core.userdetails.User.UserBuilder builder =
-                org.springframework.security.core.userdetails.User.withUsername(username);
+                org.springframework.security.core.userdetails.User.withUsername(user.getUserName()); // not as typed: MySQL ignores case
         builder.password(user.getPassword());
         builder.roles("USER");
 

@@ -1,5 +1,6 @@
 package com.example.demo.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /** Donor details that a form may set. Deliberately has no id. */
 public abstract class DonorForm {
@@ -36,10 +38,20 @@ public abstract class DonorForm {
     @Pattern(regexp = BloodGroups.PATTERN, message = "Choose a valid blood group")
     private String bloodGroup;
 
-    protected static boolean isAcceptablePassword(String password) {
-        return password.length() >= 8
+    @Email(message = "Enter a valid email address")
+    @Size(max = 200, message = "Email must be at most 200 characters")
+    private String email;
+
+    public static boolean isAcceptablePassword(String password) {
+        return password != null
+                && password.length() >= 8
                 && !password.isBlank()
                 && password.getBytes(StandardCharsets.UTF_8).length <= MAX_PASSWORD_BYTES;
+    }
+
+    /** One spelling per address, so a reset request finds it. Blank becomes null. */
+    public static String normalizeEmail(String email) {
+        return email == null || email.isBlank() ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String trim(String value) {
@@ -84,5 +96,13 @@ public abstract class DonorForm {
 
     public void setBloodGroup(String bloodGroup) {
         this.bloodGroup = trim(bloodGroup);
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = normalizeEmail(email);
     }
 }

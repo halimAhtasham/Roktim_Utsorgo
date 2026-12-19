@@ -30,6 +30,7 @@ Supports user registration, admin login, dashboard management, email notificatio
 - 🧾 **User Registration & Login**
 - 🔐 **Separate Admin Login**
 - 🔄 **Role-Based Redirects After Login**
+- 🔑 **Password Reset by Email** (one-time links that expire after 30 minutes)
 - 🛡️ **Validated Forms, CSRF Protection and Rate Limiting**
 - ✏️ **Admin Dashboard (View, Edit, Delete Users)**
 - 🔍 **Live Search by Blood Group & City**
@@ -43,7 +44,7 @@ Supports user registration, admin login, dashboard management, email notificatio
 
 | Layer        | Technology                      |
 |--------------|----------------------------------|
-| Backend      | Spring Boot (Java)              |
+| Backend      | Spring Boot 4 (Java 21)         |
 | Frontend     | Thymeleaf, HTML5, CSS3, JS      |
 | Security     | Spring Security (BCrypt Auth)   |
 | Database     | MySQL                           |
@@ -75,9 +76,10 @@ Git ignores `local.properties`; never commit real passwords.
 |---|---|
 | `DB_URL` | Database address (optional; defaults to `blood_donation` on localhost) |
 | `DB_USERNAME`, `DB_PASSWORD` | MySQL login |
-| `MAIL_USERNAME`, `MAIL_PASSWORD` | Gmail address and app password for the contact form |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Gmail address and app password for the contact form and password reset |
 | `CONTACT_RECIPIENT` | Where contact messages go (optional; defaults to `MAIL_USERNAME`) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin login. There is no default password |
+| `SITE_URL` | Public address used in password reset links. Required with the `prod` profile; defaults to `http://localhost:8080` otherwise |
 
 > 💡 Use an [App Password](https://support.google.com/accounts/answer/185833?hl=en) for Gmail
 
@@ -92,10 +94,34 @@ Open in browser: [http://localhost:8080](http://localhost:8080)
 
 ## 🌍 Deploying Publicly
 
-1. Create a MySQL database and a MySQL user that can only use that database (not `root`).
-2. Set the settings above as environment variables on your host, with new passwords.
-3. Set `SPRING_PROFILES_ACTIVE=prod` and serve the site over HTTPS.
-4. Run the included `Dockerfile` from the `BloodDonation` folder, or build with `./mvnw package` and run the jar in `target/`.
+You need a Linux server with at least 2 GB of memory, [Docker](https://docs.docker.com/engine/install/), and a domain whose DNS record points to the server. Open ports 80 and 443 in the server's firewall.
+
+```bash
+git clone https://github.com/halimAhtasham/Roktim_Utsorgo.git
+cd Roktim_Utsorgo/BloodDonation
+bash deploy.sh
+```
+
+The script asks for the domain, the Gmail address and its app password. It creates the database and admin passwords itself, saves everything in `.env` and starts the site.
+
+| Port | Used for | Open to the internet |
+|---|---|---|
+| 443 | The site over HTTPS. Caddy gets and renews the certificate | Yes |
+| 80 | Redirects to HTTPS | Yes |
+| 8080 | The app | No |
+| 3306 | MySQL. The app's user can only use its own database | No |
+
+**Update the site:** `git pull && bash deploy.sh`
+
+**Backups:** one a day is saved in `backups/`, named by day of the month, so about a month is kept. They contain private donor data. Copy them to another place regularly, because a lost server also loses these files.
+
+**Restore a backup** (replaces the current donors):
+
+```bash
+gunzip -c backups/donors-day-19.sql.gz | docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER blood_donation'
+```
+
+**See problems:** `docker compose logs --tail 100`
 
 `BloodDonation v1` and `BloodDonation v2` are kept for history only. They have known security problems; do not deploy them.
 
@@ -126,6 +152,9 @@ Table: `user`
 | age           | FLOAT         |                          |
 | phone         | VARCHAR(255)  |                          |
 | blood_group   | VARCHAR(255)  |                          |
+| email         | VARCHAR(200)  | Private; empty for older accounts |
+| reset_token_hash    | VARCHAR(64) | Hash of the open password reset link |
+| reset_token_expires | DATETIME(6) |                      |
 
 
 ## 📌 Future Enhancements

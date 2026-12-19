@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class DonorService {
@@ -30,13 +31,16 @@ public class DonorService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final DonorSessions sessions;
     private final String adminUserName;
 
     public DonorService(UserRepository userRepository,
                         PasswordEncoder passwordEncoder,
+                        DonorSessions sessions,
                         @Value("${app.admin.username}") String adminUserName) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sessions = sessions;
         this.adminUserName = adminUserName;
     }
 
@@ -56,11 +60,19 @@ public class DonorService {
                 || userRepository.existsByUserNameIgnoreCaseAndIdNot(form.getUserName(), id)) {
             throw new UserNameTakenException();
         }
+        String oldName = user.getUserName();
+        boolean loginChanged = form.hasNewPassword() || !form.getUserName().equals(oldName);
+        if (form.hasNewPassword() || !Objects.equals(form.getEmail(), user.getEmail())) {
+            user.clearResetToken();
+        }
         copyDetails(form, user);
         if (form.hasNewPassword()) {
             user.setPassword(passwordEncoder.encode(form.getNewPassword()));
         }
         save(user);
+        if (loginChanged) {
+            sessions.end(oldName);
+        }
     }
 
     public User get(int id) {
@@ -73,7 +85,34 @@ public class DonorService {
     }
 
     public void delete(int id) {
-        userRepository.deleteById(id);
+        userRepository.findById(id).ifPresent(user -> {
+            userRepository.delete(user);
+            sessions.end(user.getUserName());
+        });
+    }
+
+    public String emailOf(String userName) {
+        return account(userName).getEmail();
+    }
+
+    /** Returns false when the current password is wrong. */
+    public boolean changeEmail(String userName, String email, String currentPassword) {
+        User user = account(userName);
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            return false;
+        }
+        user.setEmail(email);
+        user.clearResetToken(); // a link sent to the old address must stop working
+        userRepository.save(user);
+        return true;
+    }
+
+    private User account(String userName) {
+        User user = userRepository.findByUserName(userName);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Donor not found");
+        }
+        return user;
     }
 
     public DonorPage search(String bloodGroup, String city, int page) {
@@ -112,6 +151,7 @@ public class DonorService {
         user.setAge(form.getAge());
         user.setPhone(form.getPhone());
         user.setBloodGroup(form.getBloodGroup());
+        user.setEmail(form.getEmail());
     }
 
     private void save(User user) {

@@ -40,6 +40,12 @@
         </div>
 
         <div class="form-group">
+            <label for="email">Email (used to reset the password)</label>
+            <input type="email" id="email" class="form-control" th:field="*{email}" maxlength="200">
+            <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+
+        <div class="form-group">
             <label for="age">Age</label>
             <input type="number" id="age" class="form-control" th:field="*{age}" min="18" max="65" required>
             <div class="text-danger" th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></div>
