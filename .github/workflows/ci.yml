@@ -16,8 +16,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21, cache: maven }
       - run: mvn -B -ntp verify
 
@@ -25,10 +25,13 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Start the site
         run: |
-          printf 'localhost\nci@example.com\nabcd efgh ijkl mnop\n' | bash deploy.sh | sed 's/admin \/ .*/admin \/ (hidden)/'
+          set -o pipefail
+          # Some GitHub machines run their own proxy on port 443, which can make the first start fail
+          printf 'localhost\nci@example.com\nabcd efgh ijkl mnop\n' | bash deploy.sh | sed 's/admin \/ .*/admin \/ (hidden)/' \
+            || { echo "::warning::first start failed, trying once more"; sleep 5; docker compose up -d; }
           for i in $(seq 90); do curl -skf -o /dev/null https://localhost/ && break; sleep 2; done
       - name: Check it
         run: bash ../.github/workflows/check-deploy.sh
@@ -40,7 +43,7 @@ jobs:
   free-hosting:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Start TiDB and the app
         run: |
           docker build -q -t site .
