@@ -1,0 +1,8 @@
+# Copy to local.properties (ignored by Git) or set these as environment variables.
+DB_USERNAME=root
+DB_PASSWORD=change-me
+MAIL_USERNAME=you@gmail.com
+# Gmail app password
+MAIL_PASSWORD=change-me
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=choose-a-strong-password

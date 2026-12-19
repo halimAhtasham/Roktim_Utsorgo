@@ -158,6 +158,9 @@
                     <div th:if="${message}" class="alert alert-success" style="margin-top: 20px;">
                         <p th:text="${message}"></p>
                     </div>
+                    <div th:if="${errorMessage}" class="alert alert-danger" style="margin-top: 20px;">
+                        <p th:text="${errorMessage}"></p>
+                    </div>
                 </div>
             </div>
 

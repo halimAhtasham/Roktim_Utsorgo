@@ -20,7 +20,8 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         com.example.demo.model.User user = userRepository.findByUserName(username);
-        if (user == null) {
+        // A missing password (left by an old admin-edit bug) cannot log in until an admin sets a new one
+        if (user == null || user.getPassword() == null) {
             throw new UsernameNotFoundException("User not found");
         }
 

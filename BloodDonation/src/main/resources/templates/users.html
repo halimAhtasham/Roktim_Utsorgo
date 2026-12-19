@@ -30,7 +30,8 @@
             text-align: center;
             margin-bottom: 40px;
         }
-        .search-box input {
+        .search-box input,
+        .search-box select {
             padding: 10px;
             width: 250px;
             margin: 0 10px 10px 0;
@@ -147,8 +148,11 @@
 
 <h2>Registered Blood Donors</h2>
 <div class="search-box">
-    <input type="text" id="bloodGroup" placeholder="Blood Group (e.g. A+)" />
-    <input type="text" id="city" placeholder="City (e.g. Dhaka)" />
+    <select id="bloodGroup" aria-label="Blood group">
+        <option value="">All blood groups</option>
+        <option th:each="g : ${bloodGroups}" th:value="${g}" th:text="${g}"></option>
+    </select>
+    <input type="text" id="city" aria-label="City" placeholder="City (e.g. Dhaka)" />
 </div>
 
 <div class="card-container" id="userCardContainer">
@@ -249,55 +253,81 @@
 </footer>
 <!-- END FOOTER -->
 
-<script>
-    let allUsers = [];
-    let currentPage = 1;
-    const cardsPerPage = 12;
+<script th:inline="none">
+    let currentPage = 0;
+    let latestRequest = 0;
+    let typingTimer;
+    const container = document.getElementById("userCardContainer");
+    const prevButton = document.getElementById("prevPage");
+    const nextButton = document.getElementById("nextPage");
 
-    function fetchUsers() {
-        const bloodGroup = document.getElementById("bloodGroup").value;
-        const city = document.getElementById("city").value;
+    function loadDonors(page) {
+        clearTimeout(typingTimer);
+        const request = ++latestRequest;
+        const params = new URLSearchParams({
+            bloodGroup: document.getElementById("bloodGroup").value,
+            city: document.getElementById("city").value,
+            page: page
+        });
 
-        fetch(`/api/users/search?bloodGroup=${bloodGroup}&city=${city}`)
-            .then(response => response.json())
-            .then(data => {
-                allUsers = data;
-                currentPage = 1;
-                renderPage();
+        fetch("/api/users/search?" + params)
+            .then(response => {
+                // An expired session redirects to the login page
+                if (response.redirected) {
+                    window.location.href = "/login";
+                    return null;
+                }
+                if (!response.ok) throw new Error("Search failed: " + response.status);
+                return response.json();
+            })
+            .then(result => {
+                if (!result || request !== latestRequest) return; // ignore out-of-date replies
+                currentPage = result.page;
+                container.replaceChildren(...result.donors.map(donorCard));
+                if (result.donors.length === 0) showMessage("No donors found.");
+                prevButton.disabled = currentPage === 0;
+                nextButton.disabled = currentPage + 1 >= result.totalPages;
+            })
+            .catch(() => {
+                if (request !== latestRequest) return;
+                showMessage("Could not load donors. Please try again.");
+                prevButton.disabled = nextButton.disabled = true;
             });
     }
 
-    function renderPage() {
-        const container = document.getElementById("userCardContainer");
-        container.innerHTML = "";
+    function showMessage(text) {
+        const message = document.createElement("p");
+        message.textContent = text;
+        container.replaceChildren(message);
+    }
 
-        const start = (currentPage - 1) * cardsPerPage;
-        const end = start + cardsPerPage;
-        const usersToDisplay = allUsers.slice(start, end);
-
-        usersToDisplay.forEach(user => {
-            const card = `<div class="user-card">
-            <h4>${user.userName}</h4>
-            <p><strong>Age:</strong> ${user.age}</p>
-            <p><strong>City:</strong> ${user.city}</p>
-            <p><strong>Phone:</strong> ${user.phone}</p>
-            <p><strong>Blood Group:</strong> ${user.bloodGroup}</p>
-        </div>`;
-            container.innerHTML += card;
-        });
-
-        document.getElementById("prevPage").disabled = currentPage === 1;
-        document.getElementById("nextPage").disabled = end >= allUsers.length;
+    // Uses textContent so donor-supplied values are never treated as HTML
+    function donorCard(donor) {
+        const card = document.createElement("div");
+        card.className = "user-card";
+        const name = document.createElement("h4");
+        name.textContent = donor.userName;
+        card.append(name);
+        for (const [label, value] of [["Age", donor.age], ["City", donor.city], ["Phone", donor.phone], ["Blood Group", donor.bloodGroup]]) {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ":";
+            line.append(strong, " " + (value ?? ""));
+            card.append(line);
+        }
+        return card;
     }
 
     function changePage(offset) {
-        currentPage += offset;
-        renderPage();
+        loadDonors(currentPage + offset);
     }
 
-    document.getElementById("bloodGroup").addEventListener("input", fetchUsers);
-    document.getElementById("city").addEventListener("input", fetchUsers);
-    window.onload = fetchUsers;
+    document.getElementById("bloodGroup").addEventListener("change", () => loadDonors(0));
+    document.getElementById("city").addEventListener("input", () => {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => loadDonors(0), 300);
+    });
+    loadDonors(0);
 </script>
 <script th:src="@{/js/jquery.min.js}"></script>
 <script th:src="@{/js/bootstrap.min.js}"></script>
