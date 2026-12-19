@@ -2,12 +2,15 @@
 # Used by ci.yml after the site was started on localhost
 set -uo pipefail
 failed=0
-check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: expected '$2', got '$3'"; failed=1; fi; }
+# The test publishes other ports than a real server; the addresses in the checks stay the real ones
+curl() { command curl --connect-to localhost:443:localhost:8443 --connect-to localhost:80:localhost:8081 "$@"; }
+check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "::error::$1: expected '$2', got '$3'"; failed=1; fi; }
 status() { curl -sk -o /dev/null -w '%{http_code}' "$@"; }
 port() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2> /dev/null && echo open || echo closed; }
 db() { docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -N -u$MYSQL_USER blood_donation' 2> /dev/null; }
 csrf() { curl -sk -b jar -c jar "https://localhost$1" | grep -oE 'name="_csrf"[^>]*value="[^"]+' | sed 's/.*value="//' | head -1; }
 
+check "only ports 80 and 443 are public" "443 443 80" "$(docker compose -f compose.yaml config | sed -nE 's/^ *published: "(.*)"/\1/p' | sort | paste -sd' ')"
 check "HTTPS home page" 200 "$(status https://localhost/)"
 check "HTTP redirects to HTTPS" 308 "$(status http://localhost/)"
 check "app port is closed" closed "$(port 8080)"

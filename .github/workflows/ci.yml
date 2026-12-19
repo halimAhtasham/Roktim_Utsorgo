@@ -29,10 +29,10 @@ jobs:
       - name: Start the site
         run: |
           set -o pipefail
-          # Some GitHub machines run their own proxy on port 443, which can make the first start fail
-          printf 'localhost\nci@example.com\nabcd efgh ijkl mnop\n' | bash deploy.sh | sed 's/admin \/ .*/admin \/ (hidden)/' \
-            || { echo "::warning::first start failed, trying once more"; sleep 5; docker compose up -d; }
-          for i in $(seq 90); do curl -skf -o /dev/null https://localhost/ && break; sleep 2; done
+          # Some GitHub machines run their own proxy on port 443, so this test publishes the site on other ports
+          printf 'services:\n  web:\n    ports: !override ["8081:80", "8443:443"]\n' > compose.override.yaml
+          printf 'localhost\nci@example.com\nabcd efgh ijkl mnop\n' | bash deploy.sh | sed 's/admin \/ .*/admin \/ (hidden)/'
+          for i in $(seq 90); do curl -skf -o /dev/null https://localhost:8443/ && break; sleep 2; done
       - name: Check it
         run: bash ../.github/workflows/check-deploy.sh
       - name: Logs
