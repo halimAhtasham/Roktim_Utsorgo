@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:fragment="pageHead(title)">
+    <meta charset="utf-8">
+    <title th:text="${title} + ' - Roktim Utsorgo'">Roktim Utsorgo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find blood donors near you, or register as a donor.">
+    <link rel="shortcut icon" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/animate.css}">
+    <link rel="stylesheet" th:href="@{/css/owl.carousel.css}">
+    <link rel="stylesheet" th:href="@{/css/venobox.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/hourglass-loader.css}">
+</th:block>
+</head>
+<body>
+
+<div th:fragment="preloader" id="preloader">
+    <!--
+      From Uiverse.io by SouravBandyopadhyay - https://uiverse.io/SouravBandyopadhyay/rude-sloth-38
+      MIT License, Copyright (c) SouravBandyopadhyay (Sourav Bandyopadhyay)
+    -->
+    <div class="hourglass-loader" role="status" aria-label="Loading">
+        <div class="hourglass-loader-container">
+            <div class="hourglass-loader-curves"></div>
+            <div class="hourglass-loader-cap-top"></div>
+            <div class="hourglass-loader-glass-top"></div>
+            <div class="hourglass-loader-sand"></div>
+            <div class="hourglass-loader-stream"></div>
+            <div class="hourglass-loader-cap-bottom"></div>
+            <div class="hourglass-loader-glass"></div>
+        </div>
+    </div>
+</div>
+
+<header th:fragment="siteHeader(active)" class="main-header clearfix" data-sticky_header="true">
+    <div class="top-bar clearfix">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 col-sm-12">
+                    <p>রক্ত দান, নব প্রাণ, রক্তিম উৎসর্গ অবিরাম!</p>
+                </div>
+                <div class="col-md-4 col-sm-12">
+                    <div class="top-bar-social">
+                        <a href="https://www.facebook.com/ahtashamhalim.rifat" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+                        <a href="https://x.com/AhtashamHalim" aria-label="X"><i class="fa fa-twitter"></i></a>
+                        <a href="mailto:ahtashamhalim@gmail.com" aria-label="Email"><i class="fa fa-envelope"></i></a>
+                        <a href="https://www.instagram.com/ahtashamhalim/" aria-label="Instagram"><i class="fa fa-instagram"></i></a>
+                        <a href="https://www.youtube.com/channel/UCUcy6frgxw40tu6EPCVWkxw" aria-label="YouTube"><i class="fa fa-youtube"></i></a>
+                        <a href="https://github.com/halimAhtasham" aria-label="GitHub"><i class="fa fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="header-wrapper navigation-wrapper">
+        <div class="navbar navbar-default">
+            <div class="container">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse" aria-label="Menu">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="logo site-logo" th:href="@{/}"><img th:src="@{/images/logo-drop.svg}" alt=""><span class="site-name"><strong>Roktim</strong> Utsorgo</span></a>
+                </div>
+                <div class="navbar-collapse collapse">
+                    <ul class="nav navbar-nav navbar-right">
+                        <li th:classappend="${active == 'home'} ? 'active'"><a th:href="@{/}">Home</a></li>
+                        <li th:classappend="${active == 'about'} ? 'active'"><a th:href="@{/about-us.html}">About Us</a></li>
+                        <li class="drop" th:classappend="${active == 'pages'} ? 'active'"><a href="#">Pages</a>
+                            <ul class="drop-down">
+                                <li><a th:href="@{/faq.html}">FAQ</a></li>
+                                <li><a th:href="@{/gallery-2.html}">Gallery</a></li>
+                            </ul>
+                        </li>
+                        <li th:classappend="${active == 'contact'} ? 'active'"><a th:href="@{/contact}">Contact</a></li>
+                        <!-- Not logged in -->
+                        <li th:if="${#authorization.expression('isAnonymous()')}">
+                            <a th:href="@{/login}" class="nav-btn">Login</a>
+                        </li>
+                        <li th:if="${#authorization.expression('isAnonymous()')}">
+                            <a th:href="@{/register}" class="nav-btn nav-btn-filled">Register</a>
+                        </li>
+
+                        <li th:if="${#authorization.expression('isAuthenticated()')}" th:classappend="${active == 'donors'} ? 'active'"><a th:href="@{/users}">Donors</a></li>
+                        <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}"><a th:href="@{/admin}">Dashboard</a></li>
+                        <li th:if="${#authorization.expression('isAuthenticated()')}">
+                            <form th:action="@{/logout}" method="post">
+                                <button type="submit" class="nav-btn">Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</header>
+
+<section th:fragment="pageHeading(title)" class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 text-center">
+                <h3 th:text="${title}">Title</h3>
+                <p class="page-breadcrumb"><a th:href="@{/}">Home</a> / <span th:text="${title}">Title</span></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:fragment="siteFooter">
+    <section class="footer-widget-area footer-widget-area-bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="about-footer">
+                        <div class="row">
+                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
+                                <div class="site-logo"><img th:src="@{/images/logo-drop.svg}" alt=""><span class="site-name"><strong>Roktim</strong> Utsorgo</span></div>
+                            </div>
+                            <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12">
+                                <p>
+                                    Roktim Utsorgo is a volunteer project that helps people who need blood find donors near them.
+                                    Donations and all medical checks are handled by hospitals and blood banks.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 col-sm-12 col-xs-12">
+                    <div class="footer-widget">
+                        <div class="sidebar-widget-wrapper">
+                            <div class="footer-widget-header clearfix">
+                                <h3>Contact Us</h3>
+                            </div>
+                            <div class="textwidget">
+                                <i class="fa fa-envelope-o fa-contact"></i>
+                                <p><a href="mailto:ahtashamhalim@gmail.com">ahtashamhalim@gmail.com</a></p>
+                                <i class="fa fa-location-arrow fa-contact"></i>
+                                <p>Road-2, 3/A South Purbachal<br/>Narayanganj, Bangladesh</p>
+                                <i class="fa fa-phone fa-contact"></i>
+                                <p>Office: (+880) 17954-20254</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-sm-12 col-xs-12">
+                    <div class="footer-widget clearfix">
+                        <div class="sidebar-widget-wrapper">
+                            <div class="footer-widget-header clearfix">
+                                <h3>Support Links</h3>
+                            </div>
+
+                            <ul class="footer-useful-links">
+                                <li><a href="https://www.cdc.gov/thalassemia/about/index.html"><i class="fa fa-caret-right fa-footer"></i> Thalassemia</a></li>
+                                <li><a href="https://my.clevelandclinic.org/health/diseases/17742-polycythemia-vera"><i class="fa fa-caret-right fa-footer"></i> Polycythemia</a></li>
+                                <li><a href="https://www.mayoclinic.org/diseases-conditions/myelodysplastic-syndrome/symptoms-causes/syc-20366977"><i class="fa fa-caret-right fa-footer"></i> Myelodysplastic syndrome</a></li>
+                                <li><a href="https://www.mayoclinic.org/tests-procedures/complete-blood-count/about/pac-20384919"><i class="fa fa-caret-right fa-footer"></i> Blood Count</a></li>
+                                <li><a href="https://my.clevelandclinic.org/health/diseases/22479-hemolytic-anemia"><i class="fa fa-caret-right fa-footer"></i> Hemolytic anemia</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--FOOTER CONTENT-->
+    <section class="footer-contents">
+        <div class="container">
+            <div class="row clearfix">
+                <div class="col-md-6 col-sm-12">
+                    <p class="copyright-text">Copyright © 2025, All Rights Reserved - Roktim Utsorgo</p>
+                </div>
+                <div class="col-md-6 col-sm-12 text-right">
+                    <div class="footer-nav">
+                        <nav>
+                            <ul>
+                                <li><a th:href="@{/}">Home</a></li>
+                                <li><a th:href="@{/gallery-2.html}">Gallery</a></li>
+                                <li><a th:href="@{/contact}">Contact</a></li>
+                                <li th:if="${#authorization.expression('isAnonymous()')}"><a th:href="@{/admin-login}">Admin Login</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</footer>
+
+<th:block th:fragment="scripts">
+    <a id="backTop">Back To Top</a>
+    <script th:src="@{/js/jquery.min.js}"></script>
+    <script th:src="@{/js/bootstrap.min.js}"></script>
+    <script th:src="@{/js/wow.min.js}"></script>
+    <script th:src="@{/js/jquery.backTop.min.js}"></script>
+    <script th:src="@{/js/waypoints.min.js}"></script>
+    <script th:src="@{/js/waypoints-sticky.min.js}"></script>
+    <script th:src="@{/js/owl.carousel.min.js}"></script>
+    <script th:src="@{/js/jquery.stellar.min.js}"></script>
+    <script th:src="@{/js/venobox.min.js}"></script>
+    <script th:src="@{/js/custom-scripts.js}"></script>
+</th:block>
+</body>
+</html>

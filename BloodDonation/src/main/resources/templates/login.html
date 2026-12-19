@@ -42,24 +42,34 @@
       border-radius: 4px;
       box-sizing: border-box;
     }
+    .notice {
+      margin-bottom: 15px;
+      text-align: center;
+      color: #2e7d32;
+    }
+    .notice.error {
+      color: #c62828;
+    }
     button {
       width: 100%;
       padding: 10px;
       border: none;
       border-radius: 4px;
-      background-color: #007BFF;
+      background-color: #d42d2d;
       color: white;
       font-size: 16px;
       cursor: pointer;
     }
     button:hover {
-      background-color: #0056b3;
+      background-color: #b32020;
     }
   </style>
 </head>
 <body>
 <div class="login-container">
   <h2>Login</h2>
+  <div th:if="${param.error}" class="notice error" role="alert">Invalid username or password.</div>
+  <div th:if="${param.registered}" class="notice">Account created. Please log in.</div>
   <form th:action="@{/login}" method="post">
     <div class="form-group">
       <label for="userName">Username:</label>
@@ -72,6 +82,7 @@
     <input type="hidden" name="source" value="user">
     <button type="submit">Login</button>
   </form>
+  <p style="text-align: center; font-size: 14px">New here? <a th:href="@{/register}">Create an account</a></p>
 </div>
 </body>
 </html>

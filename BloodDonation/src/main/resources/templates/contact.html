@@ -1,95 +1,18 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <title>Blood Donation - Activism & Campaign</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <meta name="description" content="Blood Donation - Activism & Campaign">
-    <meta name="author" content="hukkahuwa">
-    <link rel="shortcut icon" th:href="@{/images/favicon.png}" />
-
-    <!-- The styles -->
-    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
-    <link th:href="@{/css/font-awesome.min.css}" rel="stylesheet" type="text/css" >
-    <link th:href="@{/css/animate.css}" rel="stylesheet" type="text/css" >
-    <link th:href="@{/css/owl.carousel.css}" rel="stylesheet" type="text/css" >
-    <link th:href="@{/css/venobox.css}" rel="stylesheet" type="text/css" >
-    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <th:block th:replace="~{fragments :: pageHead('Contact')}"></th:block>
 </head>
-
 <body>
-
-<!--<div id="preloader">-->
-<!--    <span class="margin-bottom"><img th:src="@{/images/loader.gif}" alt="" /></span>-->
-<!--</div>-->
-
-<!--  HEADER -->
-<header class="main-header clearfix" data-sticky_header="true">
-    <div class="top-bar clearfix">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-8 col-sm-12">
-                    <p>রক্ত দান, নব প্রাণ, রক্তিম উৎসর্গ অবিরাম!</p>
-                </div>
-                <div class="col-md-4col-sm-12">
-                    <div class="top-bar-social">
-                        <a href="https://www.facebook.com/ahtashamhalim.rifat"><i class="fa fa-facebook"></i></a>
-                        <a href="https://x.com/AhtashamHalim"><i class="fa fa-twitter"></i></a>
-                        <a href="mailto:ahtashamhalim@gmail.com"><i class="fa fa-google-plus"></i></a>
-                        <a href="https://www.instagram.com/ahtashamhalim/"><i class="fa fa-instagram"></i></a>
-                        <a href="https://www.youtube.com/channel/UCUcy6frgxw40tu6EPCVWkxw"><i class="fa fa-youtube"></i></a>
-                        <a href="https://github.com/halimAhtasham"><i class="fa fa-github"></i></a> <!-- ✅ GitHub added -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <section class="header-wrapper navigation-wrapper">
-        <div class="navbar navbar-default">
-            <div class="container">
-                <div class="navbar-header">
-                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
-                    <a class="logo" th:href="@{/}"><img th:src="@{/images/logo.png}" alt=""></a>
-                </div>
-                <div class="navbar-collapse collapse">
-                    <ul class="nav navbar-nav navbar-right">
-                        <li><a th:href="@{/}">Home</a></li>
-                        <li><a href="/about-us.html">About Us</a></li>
-                        <li class="drop"><a href="#">Pages</a>
-                            <ul class="drop-down">
-                                <li><a href="/faq.html">FAQ</a></li>
-                                <li><a href="/gallery-2.html">Gallery</a></li>
-                            </ul>
-                        </li>
-                        <li class="active"><a th:href="@{/contact}">Contact</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-</header>
-
-<!--  PAGE HEADING -->
-<section class="page-header" data-stellar-background-ratio="1.2">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-12 text-center">
-                <h3>Contact Us</h3>
-                <p class="page-breadcrumb"><a href="#">Home</a> / Contact</p>
-            </div>
-        </div>
-    </div>
-</section> <!-- end .page-header  -->
+<div th:replace="~{fragments :: preloader}"></div>
+<header th:replace="~{fragments :: siteHeader('contact')}"></header>
+<section th:replace="~{fragments :: pageHeading('Contact')}"></section>
 
 <!--  MAIN CONTENT  -->
 <section class="section-content-block section-contact-block no-bottom-padding">
     <div class="container">
+        <div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
         <div class="row">
             <div class="col-md-12">
                 <h2 class="contact-title">Contact us</h2>
@@ -106,7 +29,7 @@
                 <ul class="contact-info">
                     <li>
                         <span class="icon-container"><i class="fa fa-phone"></i></span>
-                        <address><a href="#">+880 1795420254</a></address>
+                        <address><a href="tel:+8801795420254">+880 1795420254</a></address>
                     </li>
                 </ul>
             </div>
@@ -122,7 +45,7 @@
                 <ul class="contact-info">
                     <li>
                         <span class="icon-container"><i class="fa fa-globe"></i></span>
-                        <address><a href="#">www.ahrspecial.com</a></address>
+                        <address>www.ahrspecial.com</address>
                     </li>
                 </ul>
             </div>
@@ -138,33 +61,30 @@
                     <h2 class="contact-title">Say hello to us</h2>
                     <form role="form" th:action="@{/contact/send}" method="post" id="contact-form">
                         <div class="form-group">
-                            <input type="text" class="form-control" id="user_name" name="user_name"
+                            <input type="text" class="form-control" id="user_name" aria-label="Name" maxlength="100" name="user_name"
                                    placeholder="Name" required />
                         </div>
                         <div class="form-group">
-                            <input type="email" class="form-control" id="user_email" name="user_email" placeholder="Your Email" required>
-                        </div>
-                        <div class="form-control">
-                            <input type="text" class="form-control" id="email_subject" name="email_subject" placeholder="Subject" required>
+                            <input type="email" class="form-control" id="user_email" aria-label="Your email" maxlength="200" name="user_email" placeholder="Your Email" required>
                         </div>
                         <div class="form-group">
-                            <textarea class="form-control" rows="5" name="email_message" id="email_message"
+                            <input type="text" class="form-control" id="email_subject" aria-label="Subject" maxlength="150" name="email_subject" placeholder="Subject" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea class="form-control" rows="5" name="email_message" id="email_message" aria-label="Message" maxlength="5000"
                                       placeholder="Message" required></textarea>
                         </div>
                         <div class="form-group">
                             <button type="submit" class="btn btn-custom">Send Now</button>
                         </div>
                     </form>
-                    <div th:if="${message}" class="alert alert-success" style="margin-top: 20px;">
-                        <p th:text="${message}"></p>
-                    </div>
                 </div>
             </div>
 
             <div class="col-sm-6 wow fadeInRight">
                 <h2 class="contact-title">Our Location</h2>
                 <div class="section-google-map-block wow fadeInUp">
-                    <iframe
+                    <iframe title="Map of our location"
                             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3649.4247975718363!2d90.54822067353979!3d23.83904478537084!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b8b18b7e94d7%3A0x2b8aa89c9df7c4f7!2sState%20University%20of%20Bangladesh!5e0!3m2!1sen!2sbd!4v1739027578375!5m2!1sen!2sbd"
                             width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade">
@@ -175,98 +95,7 @@
     </div>
 </section>
 
-
-<!-- START FOOTER -->
-<footer>
-    <section class="footer-widget-area footer-widget-area-bg">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                    <div class="about-footer">
-                        <div class="row">
-                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                                <img th:src="@{/images/logo-footer.png}" alt="footer logo" />
-                            </div>
-                            <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12">
-                                <p>
-                                    We are world largest and trustful blood donation center. We have been working since 1973 with a prestigious vision to helping patients by providing blood.
-                                    We are working all over the world, organizing blood donation campaigns to grow awareness among people to donate blood.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12">
-                    <div class="footer-widget">
-                        <div class="sidebar-widget-wrapper">
-                            <div class="footer-widget-header clearfix">
-                                <h3>Contact Us</h3>
-                            </div>
-                            <div class="textwidget">
-                                <i class="fa fa-envelope-o fa-contact"></i>
-                                <p><a href="mailto:ahtashamhalim@gmail.com">ahtashamhalim@gmail.com</a></p>
-                                <i class="fa fa-location-arrow fa-contact"></i>
-                                <p>Road-2, 3/A South Purbachal<br/>Narayanganj, Bangladesh</p>
-                                <i class="fa fa-phone fa-contact"></i>
-                                <p>Office: (+880) 17954-20254</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-sm-12 col-xs-12">
-                    <div class="footer-widget clearfix">
-                        <div class="sidebar-widget-wrapper">
-                            <div class="footer-widget-header clearfix">
-                                <h3>Support Links</h3>
-                            </div>
-
-                            <ul class="footer-useful-links">
-                                <li><a href="https://www.cdc.gov/thalassemia/about/index.html"><i class="fa fa-caret-right fa-footer"></i> Thalassemia</a></li>
-                                <li><a href="https://my.clevelandclinic.org/health/diseases/17742-polycythemia-vera"><i class="fa fa-caret-right fa-footer"></i> Polycythemia</a></li>
-                                <li><a href="https://www.mayoclinic.org/diseases-conditions/myelodysplastic-syndrome/symptoms-causes/syc-20366977"><i class="fa fa-caret-right fa-footer"></i> Myelodysplastic syndrome</a></li>
-                                <li><a href="https://www.mayoclinic.org/tests-procedures/complete-blood-count/about/pac-20384919"><i class="fa fa-caret-right fa-footer"></i> Blood Count</a></li>
-                                <li><a href="https://my.clevelandclinic.org/health/diseases/22479-hemolytic-anemia"><i class="fa fa-caret-right fa-footer"></i> Hemolytic anemia</a></li>
-                                <li><a href="#"><i class="fa fa-caret-right fa-footer"></i> Chromas Eosis</a></li>
-                                <li><a href="#"><i class="fa fa-caret-right fa-footer"></i> Hypercoagulability</a></li>
-                                <li><a href="#"><i class="fa fa-caret-right fa-footer"></i> Thrombocytosis</a></li>
-                                <li><a href="#"><i class="fa fa-caret-right fa-footer"></i> Sickle Cell Anemia</a></li>
-                                <li><a href="#"><i class="fa fa-caret-right fa-footer"></i> Aplastic Anemia</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!--FOOTER CONTENT-->
-    <section class="footer-contents">
-        <div class="container">
-            <div class="row clearfix">
-                <div class="col-md-6 col-sm-12">
-                    <p class="copyright-text">Copyright © 2025, All Right Reserved - HUKK@HUW@</p>
-                </div>
-                <div class="col-md-6 col-sm-12 text-right">
-                    <div class="footer-nav">
-                        <nav>
-                            <ul>
-                                <li><a th:href="@{/}">Home</a></li>
-                                <li><a href="/gallery-2.html">Gallery</a></li>
-                                <li><a href="/contact.html">Contact</a></li>
-                            </ul>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-</footer>
-<!-- END FOOTER -->
-<!-- Back To Top Button  -->
-<a id="backTop">Back To Top</a>
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
 </body>
 </html>

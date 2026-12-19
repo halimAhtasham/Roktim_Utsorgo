@@ -29,7 +29,8 @@ Supports user registration, admin login, dashboard management, email notificatio
 
 - 🧾 **User Registration & Login**
 - 🔐 **Separate Admin Login**
-- 🔄 **Smart Redirects After Logout**
+- 🔄 **Role-Based Redirects After Login**
+- 🛡️ **Validated Forms, CSRF Protection and Rate Limiting**
 - ✏️ **Admin Dashboard (View, Edit, Delete Users)**
 - 🔍 **Live Search by Blood Group & City**
 - 📬 **Contact Form with Email Notifications**
@@ -56,27 +57,29 @@ Supports user registration, admin login, dashboard management, email notificatio
 ### 🔹 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/blood-donation-app.git
-cd blood-donation-app
+git clone https://github.com/halimAhtasham/Roktim_Utsorgo.git
+cd Roktim_Utsorgo/BloodDonation
 ```
 
 ### 🔹 2. Set Up MySQL Database
 
 - Create a database named `blood_donation`
-- Import your schema if necessary(Schema given below)
+- The app creates the table on first run (schema below)
 
-### 🔹 3. Configure `application.properties`
+### 🔹 3. Add your private settings
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/blood_donation
-spring.datasource.username=your-db-username
-spring.datasource.password=your-db-password
+Copy `local.properties.example` to `local.properties` and fill in your own values.
+Git ignores `local.properties`; never commit real passwords.
 
-spring.mail.username=your-gmail@gmail.com
-spring.mail.password=your-app-password
-```
+| Setting | Purpose |
+|---|---|
+| `DB_URL` | Database address (optional; defaults to `blood_donation` on localhost) |
+| `DB_USERNAME`, `DB_PASSWORD` | MySQL login |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Gmail address and app password for the contact form |
+| `CONTACT_RECIPIENT` | Where contact messages go (optional; defaults to `MAIL_USERNAME`) |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin login. There is no default password |
 
-> 💡 Use an [App Password](https://support.google.com/accounts/answer/185833?hl=en) for Gmail if 2FA is enabled
+> 💡 Use an [App Password](https://support.google.com/accounts/answer/185833?hl=en) for Gmail
 
 ### 🔹 4. Run the Application
 
@@ -87,21 +90,21 @@ Open in browser: [http://localhost:8080](http://localhost:8080)
 
 ---
 
-## 🧪 Default Admin Credentials
+## 🌍 Deploying Publicly
 
-```
-Username: admin
-Password: admin123
-```
+1. Create a MySQL database and a MySQL user that can only use that database (not `root`).
+2. Set the settings above as environment variables on your host, with new passwords.
+3. Set `SPRING_PROFILES_ACTIVE=prod` and serve the site over HTTPS.
+4. Run the included `Dockerfile` from the `BloodDonation` folder, or build with `./mvnw package` and run the jar in `target/`.
 
-> Configured in `SecurityConfig.java`
+`BloodDonation v1` and `BloodDonation v2` are kept for history only. They have known security problems; do not deploy them.
 
 ---
 
 ## 🧑‍💻 Developer Setup
 
-- Java 21+(I use 24)
-- Maven 3.8+
+- Java 21+
+- Maven (included through `./mvnw`)
 - MySQL Workbench
 - IDE (IntelliJ IDE Ultimate Version Recommended)
 
@@ -112,12 +115,12 @@ Password: admin123
 
 ## 🗂️ Database Schema
 
-Table: `users`
+Table: `user`
 
 | Column Name   | Type          | Constraints             |
 |---------------|---------------|--------------------------|
 | id            | INT           | Primary Key, Auto-Increment |
-| userName      | VARCHAR(255)  |                          |
+| user_name     | VARCHAR(255)  | Unique                   |
 | password      | VARCHAR(255)  |                          |
 | city          | VARCHAR(255)  |                          |
 | age           | FLOAT         |                          |
@@ -127,6 +130,7 @@ Table: `users`
 
 ## 📌 Future Enhancements
 
+- 🩸 Track last donation date and availability
 - 🗺️ Filter donors by distance
 - 🔔 SMS/email reminder for donors
 - 🖼️ Donor profile with image uploads
@@ -143,7 +147,7 @@ Pull requests welcome! Please open an issue first to discuss major changes.
 
 ## 🧾 License
 
-Licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE). Third-party theme files, fonts, libraries and images keep their own licenses.
 
 ---
 

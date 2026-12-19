@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Gallery')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: preloader}"></div>
+<header th:replace="~{fragments :: siteHeader('pages')}"></header>
+<section th:replace="~{fragments :: pageHeading('Gallery')}"></section>
+
+<!--  GALLERY CONTENT  -->
+
+        <section class="section-content-block section-secondary-bg">
+
+            <div class="container">
+
+                <div class="row section-heading-wrapper">
+
+                    <div class="col-md-12 col-sm-12 text-center">
+                        <h2 class="section-heading"><span>Photo</span> Gallery</h2>
+                        <p class="section-subheading">
+                            Moments from blood donation
+                        </p>
+                    </div> <!-- end .col-sm-10  -->
+
+                </div> <!-- end .row  -->
+
+            </div> <!--  end .container -->
+
+            <div class="container wow fadeInUp">
+
+
+                <div class="row no-padding-gallery">
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box" data-gall="myGallery" th:href="@{/images/gallery_1.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_1.jpg}" alt="Blood donation photo 1" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a> <!-- end .gallery-light-box  -->
+
+                    </div><!-- end .col-sm-3  -->
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box"  data-gall="myGallery" th:href="@{/images/gallery_2.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_2.jpg}" alt="Blood donation photo 2" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a>
+
+                    </div><!-- end .col-sm-3  -->
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box" data-gall="myGallery" th:href="@{/images/gallery_3.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_3.jpg}" alt="Blood donation photo 3" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a> <!-- end .gallery-light-box  -->
+
+                    </div><!-- end .col-sm-3  -->
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box"  data-gall="myGallery" th:href="@{/images/gallery_4.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_4.jpg}" alt="Blood donation photo 4" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a>
+
+                    </div><!-- end .col-sm-3  -->
+
+                </div> <!-- end .row  -->
+                <div class="row no-padding-gallery">
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box" data-gall="myGallery" th:href="@{/images/gallery_5.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_5.jpg}" alt="Blood donation photo 5" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a> <!-- end .gallery-light-box  -->
+
+                    </div><!-- end .col-sm-3  -->
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box"  data-gall="myGallery" th:href="@{/images/gallery_6.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_6.jpg}" alt="Blood donation photo 6" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a>
+
+                    </div><!-- end .col-sm-3  -->
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box" data-gall="myGallery" th:href="@{/images/gallery_8.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_8.jpg}" alt="Blood donation photo 7" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a> <!-- end .gallery-light-box  -->
+
+                    </div><!-- end .col-sm-3  -->
+
+                    <div class="col-md-3 col-sm-12 gallery-container">
+
+                        <a class="gallery-light-box"  data-gall="myGallery" th:href="@{/images/gallery_7.jpg}">
+
+                            <figure class="gallery-img">
+
+                                <img th:src="@{/images/gallery_7.jpg}" alt="Blood donation photo 8" />
+
+                            </figure> <!-- end .cause-img  -->
+
+                        </a>
+
+                    </div><!-- end .col-sm-3  -->
+
+                </div> <!-- end .row  -->
+
+            </div><!-- end .container-fluid  -->
+
+        </section> <!-- end .section-content-block  -->
+
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

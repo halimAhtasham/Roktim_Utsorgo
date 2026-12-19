@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('About Us')}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: preloader}"></div>
+<header th:replace="~{fragments :: siteHeader('about')}"></header>
+<section th:replace="~{fragments :: pageHeading('About Us')}"></section>
+
+<!-- TEAM SECTION -->
+
+        <section class="section-content-block section-our-team">
+
+            <div class="container wow fadeInUp">
+
+                <div class="row section-heading-wrapper">
+
+                    <div class="col-md-12 col-sm-12 text-center">
+                        <h2 class="section-heading">The Developer</h2>
+                    </div> <!-- end .col-sm-10  -->                      
+
+                </div> <!-- end .row  -->
+
+                <div class="row">
+
+                    <div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
+                        <div class="team-layout-1">
+                            <article class="team-info">
+                                <h3>Ahtasham Halim Rifat</h3>
+                                <h4>Chief Developer</h4>
+                            </article>
+                            <div class="team-content">
+                                <div class="team-social-share text-center clearfix">
+                                    <a class="fa fa-facebook rectangle" aria-label="facebook" href="https://www.facebook.com/ahtashamhalim.rifat"></a>
+                                    <a class="fa fa-linkedin rectangle" aria-label="linkedin" href="https://www.linkedin.com/in/ahrspecial/"></a>
+                                    <a class="fa fa-github rectangle" aria-label="github" href="https://github.com/halimAhtasham"></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- end .row  -->
+            </div> <!-- end .container  -->
+
+        </section> <!--  end .section-our-team -->
+
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>
