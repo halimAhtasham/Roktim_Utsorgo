@@ -35,3 +35,28 @@ jobs:
       - name: Logs
         if: failure()
         run: docker compose ps -a; docker compose logs --tail 60
+
+  # Copies the free Render and TiDB setup: the settings from render.yaml, 512 MB, 0.1 CPU and a real TiDB
+  free-hosting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start TiDB and the app
+        run: |
+          docker build -q -t site .
+          docker network create net
+          docker run -d --name tidb --network net pingcap/tidb:v8.5.8
+          sql() { docker run --rm -i --network net mysql:8.4 mysql -htidb -P4000 -uroot; }
+          for i in $(seq 60); do echo 'select 1' | sql > /dev/null 2>&1 && break; sleep 1; done
+          echo "create database blood_donation character set utf8mb4 collate utf8mb4_0900_ai_ci; create user app identified by 'apppw'; grant all on blood_donation.* to app" | sql
+          yq -r '.services[0].envVars[] | select(has("value")) | .key + "=" + .value' ../render.yaml > render.env
+          cat render.env
+          docker run -d --name site --network net -p 10000:10000 --memory 512m --memory-swap 512m --cpus 0.1 --env-file render.env \
+            -e PORT=10000 -e RENDER_EXTERNAL_URL=https://example.onrender.com -e ADMIN_PASSWORD=ci-admin-password \
+            -e 'DB_URL=jdbc:mysql://tidb:4000/blood_donation' -e DB_USERNAME=app -e DB_PASSWORD=apppw \
+            -e MAIL_USERNAME=x -e MAIL_PASSWORD=x -e MAIL_FROM=ci@example.com site
+      - name: Check it
+        run: bash ../.github/workflows/check-free-hosting.sh
+      - name: Logs
+        if: failure()
+        run: docker logs --tail 80 site; docker logs --tail 20 tidb

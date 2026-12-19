@@ -217,6 +217,7 @@ class DemoApplicationTests {
 		ArgumentCaptor<SimpleMailMessage> mail = ArgumentCaptor.forClass(SimpleMailMessage.class);
 		verify(mailSender, timeout(5000)).send(mail.capture());
 		assertThat(mail.getValue().getTo()).containsExactly("alice@example.com");
+		assertThat(mail.getValue().getFrom()).isEqualTo("sender@example.com");
 		Matcher link = Pattern.compile("https://donors\\.example/reset-password\\?token=([\\w-]{43})\\s").matcher(mail.getValue().getText());
 		assertThat(link.find()).isTrue();
 		return link.group(1);

@@ -77,7 +77,8 @@ Git ignores `local.properties`; never commit real passwords.
 | `DB_URL` | Database address (optional; defaults to `blood_donation` on localhost) |
 | `DB_USERNAME`, `DB_PASSWORD` | MySQL login |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | Gmail address and app password for the contact form and password reset |
-| `CONTACT_RECIPIENT` | Where contact messages go (optional; defaults to `MAIL_USERNAME`) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | Another mail server and sender address (optional; defaults to Gmail and `MAIL_USERNAME`) |
+| `CONTACT_RECIPIENT` | Where contact messages go (optional; defaults to `MAIL_FROM`) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin login. There is no default password |
 | `SITE_URL` | Public address used in password reset links. Required with the `prod` profile; defaults to `http://localhost:8080` otherwise |
 
@@ -93,6 +94,37 @@ Open in browser: [http://localhost:8080](http://localhost:8080)
 ---
 
 ## 🌍 Deploying Publicly
+
+Choose one of two ways. The free one can be replaced by your own server later.
+
+### 🔹 Free: Render, TiDB Cloud and Brevo
+
+Limits of the free plans: the site sleeps after 15 minutes without visitors and the next visitor waits while it starts, database backups are kept for one day, and 300 emails can be sent a day.
+
+**1. Database.** In [TiDB Cloud](https://tidbcloud.com) create a free *Starter* instance in Singapore, used only for this site. Open its SQL editor and run:
+
+```sql
+CREATE DATABASE blood_donation CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+```
+
+Then click *Connect*, create a password, and note the host, user name and password.
+
+**2. Email.** In [Brevo](https://www.brevo.com) add and verify the sender address you want to use, then create an SMTP key under *SMTP & API*. Note the SMTP login and the key.
+
+**3. Site.** In [Render](https://dashboard.render.com) choose *New > Blueprint* and select this repository. Render reads `render.yaml` and asks for:
+
+| Setting | Value |
+|---|---|
+| `DB_URL` | `jdbc:mysql://HOST:4000/blood_donation?sslMode=VERIFY_IDENTITY` with the TiDB host in place of `HOST` |
+| `DB_USERNAME`, `DB_PASSWORD` | From TiDB. The user name includes its prefix, like `abc123.root` |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Brevo SMTP login and SMTP key |
+| `MAIL_FROM` | The sender address you verified. It also receives the contact messages |
+
+Render makes the admin password itself: open the service, then *Environment*, then `ADMIN_PASSWORD`. The user name is `admin`.
+
+**With your own domain later:** add it under *Settings > Custom Domains* in Render, and add the setting `SITE_URL=https://your-domain`.
+
+### 🔹 Your own server
 
 You need a Linux server with at least 2 GB of memory, [Docker](https://docs.docker.com/engine/install/), and a domain whose DNS record points to the server. Open ports 80 and 443 in the server's firewall.
 

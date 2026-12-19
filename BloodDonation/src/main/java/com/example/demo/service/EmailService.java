@@ -16,7 +16,7 @@ public class EmailService {
 
     public EmailService(JavaMailSender mailSender,
                         @Value("${app.contact.recipient}") String recipient,
-                        @Value("${spring.mail.username}") String sender) {
+                        @Value("${app.mail.from}") String sender) {
         this.mailSender = mailSender;
         this.recipient = recipient;
         this.sender = sender;

@@ -1,0 +1,40 @@
+# Free hosting on Render with a TiDB Cloud database and Brevo for email. Steps are in README.md.
+services:
+  - type: web
+    name: roktim-utsorgo
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: BloodDonation
+    autoDeployTrigger: checksPass # only versions that passed the GitHub checks
+    healthCheckPath: /css/account.css # needs no database and opens no session
+    envVars:
+      # Render asks for these once. Never write their values in this file.
+      - key: DB_URL # jdbc:mysql://HOST:4000/blood_donation?sslMode=VERIFY_IDENTITY
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MAIL_USERNAME # Brevo SMTP login
+        sync: false
+      - key: MAIL_PASSWORD # Brevo SMTP key
+        sync: false
+      - key: MAIL_FROM # sender address verified in Brevo; also receives the contact messages
+        sync: false
+      - key: ADMIN_PASSWORD # shown on the service's Environment page
+        generateValue: true
+      # Free services cannot use ports 465 and 587
+      - key: MAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: MAIL_PORT
+        value: "2525"
+      # Render is behind Cloudflare, which sets this header itself, so visitors cannot fake their address
+      - key: SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER
+        value: CF-Connecting-IP
+      # Small limits for 512 MB of memory
+      - key: SERVER_TOMCAT_THREADS_MAX
+        value: "30"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE
+        value: "5"

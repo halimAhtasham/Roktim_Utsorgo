@@ -38,7 +38,10 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run ./deploy.sh}
       MAIL_USERNAME: ${MAIL_USERNAME:?run ./deploy.sh}
       MAIL_PASSWORD: ${MAIL_PASSWORD:?run ./deploy.sh}
-      CONTACT_RECIPIENT: ${CONTACT_RECIPIENT:-${MAIL_USERNAME}}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_FROM: ${MAIL_FROM:-${MAIL_USERNAME}}
+      CONTACT_RECIPIENT: ${CONTACT_RECIPIENT:-${MAIL_FROM:-${MAIL_USERNAME}}}
     depends_on:
       db: { condition: service_healthy }
 
