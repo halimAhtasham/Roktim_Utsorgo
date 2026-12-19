@@ -18,21 +18,7 @@
 <!-- Show Details Button (Visible Only When Logged In) -->
 <div th:if="${#authorization.expression('isAuthenticated()')}"
      style="text-align: center; margin: 30px 0;">
-    <a th:href="@{/users}"
-       style="
-           background-color: #d42d2d;
-           color: white;
-           border-top: 2px solid #333333;
-           padding: 12px 30px;
-           border-radius: 8px;
-           text-decoration: none;
-           font-weight: bold;
-           font-size: 16px;
-           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-           transition: background-color 0.3s ease;
-       "
-       onmouseover="this.style.backgroundColor='#b32020'"
-       onmouseout="this.style.backgroundColor='#d42d2d'">
+    <a th:href="@{/users}" class="btn-donors">
         Show All Donors
     </a>
 </div>

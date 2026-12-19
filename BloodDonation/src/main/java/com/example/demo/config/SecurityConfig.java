@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,10 +15,23 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.util.Assert;
 
 @Configuration
 public class SecurityConfig {
+
+    // Scripts may only come from this site, so keep them in files under /js instead of inside pages
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com",
+            "img-src 'self' data:",
+            "frame-src https://www.google.com",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'");
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -46,6 +60,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception {
         http
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/", "/register", "/login", "/admin-login", "/error", "/contact/**", "/contact.html", "/index.html", "/about-us.html", "/gallery-2.html", "/faq.html", "/css/**", "/js/**", "/images/**", "/fonts/**").permitAll()
@@ -61,7 +79,9 @@ public class SecurityConfig {
                         .failureHandler((request, response, exception) -> {
                             // Only decides which login page shows the error
                             boolean adminPage = "admin".equals(request.getParameter("source"));
-                            response.sendRedirect(request.getContextPath() + (adminPage ? "/admin-login?error" : "/login?error"));
+                            // A database failure is not the visitor's mistake
+                            String reason = exception instanceof AuthenticationServiceException ? "unavailable" : "error";
+                            response.sendRedirect(request.getContextPath() + (adminPage ? "/admin-login?" : "/login?") + reason);
                         })
                         .permitAll()
                 )

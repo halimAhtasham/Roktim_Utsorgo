@@ -69,6 +69,7 @@
 <div class="login-container">
   <h2>Login</h2>
   <div th:if="${param.error}" class="notice error" role="alert">Invalid username or password.</div>
+  <div th:if="${param.unavailable}" class="notice error" role="alert">Login is not available right now. Please try again in a few minutes.</div>
   <div th:if="${param.registered}" class="notice">Account created. Please log in.</div>
   <form th:action="@{/login}" method="post">
     <div class="form-group">

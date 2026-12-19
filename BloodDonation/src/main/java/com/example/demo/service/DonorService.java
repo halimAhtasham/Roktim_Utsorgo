@@ -18,12 +18,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class DonorService {
 
     static final int PAGE_SIZE = 12;
+    private static final int MAX_PAGE = 1_000_000;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -76,7 +79,7 @@ public class DonorService {
     public DonorPage search(String bloodGroup, String city, int page) {
         String group = bloodGroup == null ? "" : bloodGroup.trim().toUpperCase();
         String place = city == null ? "" : city.trim();
-        Pageable pageable = PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by("id"));
+        Pageable pageable = PageRequest.of(Math.clamp(page, 0, MAX_PAGE), PAGE_SIZE, Sort.by("id"));
 
         Page<User> result;
         if (!group.isEmpty() && !place.isEmpty()) {
@@ -92,7 +95,15 @@ public class DonorService {
     }
 
     private boolean isReserved(String userName) {
-        return "admin".equalsIgnoreCase(userName) || adminUserName.equalsIgnoreCase(userName);
+        String name = simplify(userName);
+        return name.equals("admin") || name.equals(simplify(adminUserName));
+    }
+
+    /** Drops accents, spaces and symbols, so "ádmin" and "a.d.m.i.n" count as "admin". */
+    private static String simplify(String name) {
+        return Normalizer.normalize(name, Normalizer.Form.NFKD)
+                .replaceAll("[^\\p{L}\\p{N}]", "")
+                .toLowerCase(Locale.ROOT);
     }
 
     private void copyDetails(DonorForm form, User user) {

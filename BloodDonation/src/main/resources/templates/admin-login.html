@@ -39,6 +39,7 @@
             <button class="btn btn-danger btn-block" type="submit">Login</button>
         </div>
         <div th:if="${param.error}" class="alert alert-danger text-center">Invalid username or password.</div>
+        <div th:if="${param.unavailable}" class="alert alert-danger text-center">Login is not available right now. Please try again in a few minutes.</div>
         <div th:if="${param.logout}" class="alert alert-success text-center">You have been logged out.</div>
     </form>
 </div>

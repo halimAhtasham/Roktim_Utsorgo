@@ -299,10 +299,17 @@ jQuery(function ($) {
 
     // PRELOADER
 
-    $(window).on("load", function () {
+    function hide_preloader() {
 
         $("#preloader").fadeOut(500);
 
-    });
+    }
+
+    // This code can run after the page has already finished loading
+    if (document.readyState === "complete") {
+        hide_preloader();
+    } else {
+        $(window).on("load", hide_preloader);
+    }
 
 });

@@ -264,6 +264,24 @@ a {
   border-color: #b01522;
 }
 
+/* "Show All Donors" on the home page */
+.btn-donors {
+  display: inline-block;
+  padding: 10px 30px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #FFFFFF;
+  background-color: #d42d2d;
+  border-top: 2px solid #333333;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.btn-donors:hover,
+.btn-donors:focus {
+  color: #FFFFFF;
+  background-color: #b32020;
+}
+
 /* Site name */
 .site-logo {
   display: inline-block;

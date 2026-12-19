@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -84,7 +85,7 @@ class DemoApplicationTests {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"alice", "ALICE", "admin", "Admin"})
+	@CsvSource({"alice", "ALICE", "admin", "Admin", "ádmin", "a.d.m.i.n"})
 	void takenAndReservedNamesAreRejected(String name) throws Exception {
 		mvc.perform(form("/register", name).param("consent", "true").param("password", "password2"))
 				.andExpect(status().isOk()).andExpect(content().string(containsString("already taken")));
@@ -154,6 +155,8 @@ class DemoApplicationTests {
 		mvc.perform(get("/api/users/search").param("page", "1").with(user("alice")))
 				.andExpect(jsonPath("$.donors.length()").value(1))
 				.andExpect(jsonPath("$.totalPages").value(2));
+		mvc.perform(get("/api/users/search").param("page", "" + Integer.MAX_VALUE).with(user("alice")))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.donors.length()").value(0));
 	}
 
 	@Test
@@ -179,6 +182,15 @@ class DemoApplicationTests {
 		}
 		mvc.perform(get("/users")).andExpect(status().is3xxRedirection());
 		mvc.perform(get("/contact.html")).andExpect(redirectedUrl("/contact"));
+	}
+
+	@Test
+	void pagesSendAContentSecurityPolicyAndHaveNoInlineScripts() throws Exception {
+		for (String url : new String[]{"/", "/contact", "/users", "/admin"}) {
+			mvc.perform(get(url).with(user("admin").roles("ADMIN")))
+					.andExpect(header().string("Content-Security-Policy", containsString("default-src 'self'")))
+					.andExpect(content().string(not(matchesPattern("(?s).*(<script>|\\son(click|submit|load|mouse\\w+)=).*"))));
+		}
 	}
 
 	@Test
